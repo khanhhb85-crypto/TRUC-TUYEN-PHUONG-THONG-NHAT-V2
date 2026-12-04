@@ -1,0 +1,1613 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cổng Thi Trực Tuyến - Phường Thống Nhất</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap');
+
+        body {
+            font-family: 'Be Vietnam Pro', sans-serif;
+            background-color: #eff6ff;
+            color: #1e293b;
+        }
+
+        /* Họa tiết chấm bi và quầng sáng dịu mắt trên nền xanh dương */
+        .friendly-blue-bg {
+            background: linear-gradient(135deg, #0284c7 0%, #1d4ed8 55%, #1e40af 100%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .friendly-blue-bg::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image: radial-gradient(rgba(255, 255, 255, 0.18) 1.5px, transparent 1.5px);
+            background-size: 22px 22px;
+            pointer-events: none;
+        }
+
+        .blob-deco-1 {
+            position: absolute;
+            top: -55px;
+            right: -45px;
+            width: 210px;
+            height: 210px;
+            border-radius: 9999px;
+            background: rgba(125, 211, 252, 0.22);
+            pointer-events: none;
+        }
+
+        .blob-deco-2 {
+            position: absolute;
+            bottom: -70px;
+            left: -40px;
+            width: 240px;
+            height: 240px;
+            border-radius: 9999px;
+            background: rgba(56, 189, 248, 0.18);
+            pointer-events: none;
+        }
+
+        .card-friendly {
+            background: #ffffff;
+            border: 1px solid #dbeafe;
+            box-shadow: 0 10px 25px -5px rgba(29, 78, 216, 0.08), 0 4px 10px -2px rgba(2, 132, 199, 0.04);
+        }
+
+        .option-card {
+            transition: all 0.18s ease;
+        }
+
+        .option-card:hover {
+            transform: translateY(-1px);
+        }
+
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 9999px;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #93c5fd;
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- HEADER CUỘC THI -->
+    <header class="friendly-blue-bg text-white shadow-lg border-b border-blue-400/30">
+        <div class="blob-deco-1"></div>
+        <div class="blob-deco-2"></div>
+
+        <!-- Đường sóng trang trí mềm mại phía dưới -->
+        <svg class="absolute bottom-0 left-0 w-full h-6 text-blue-50/95 pointer-events-none" viewBox="0 0 1440 60" preserveAspectRatio="none">
+            <path fill="currentColor" d="M0,32L60,37.3C120,43,240,53,360,48C480,43,600,21,720,16C840,11,960,21,1080,29.3C1200,37,1320,43,1380,45.3L1440,48L1440,60L1380,60C1320,60,1200,60,1080,60C960,60,840,60,720,60C600,60,480,60,360,60C240,60,120,60,60,60L0,60Z"></path>
+        </svg>
+
+        <div class="relative z-10 max-w-6xl mx-auto px-4 pt-5 pb-10">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-white/15 backdrop-blur-sm border border-white/30 flex items-center justify-center text-amber-300 text-xl shadow-inner">
+                        <i class="fa-solid fa-award"></i>
+                    </div>
+                    <div>
+                        <p id="headerOrgName" class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-amber-200">UBND PHƯỜNG THỐNG NHẤT</p>
+                        <p id="headerSubtitle" class="text-xs text-sky-100/90">Cuộc thi trực tuyến dành cho cán bộ, công chức, viên chức</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <span id="contestStatusBadge" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold bg-emerald-400/20 text-emerald-100 border border-emerald-300/40">
+                        <span class="w-2 h-2 rounded-full bg-emerald-300 animate-ping"></span>
+                        <span>Đang diễn ra</span>
+                    </span>
+                    <button type="button" onclick="openAdminModal()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/30 text-white text-xs font-bold transition shadow-sm">
+                        <i class="fa-solid fa-user-shield text-amber-300"></i>
+                        <span>Quản trị (Admin)</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="text-center max-w-4xl mx-auto py-2">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-300/20 border border-sky-200/30 text-sky-100 text-xs font-semibold mb-2">
+                    <i class="fa-solid fa-sparkles text-amber-300"></i>
+                    HỆ THỐNG THI TRỰC TUYẾN TRÊN MÁY TÍNH & ĐIỆN THOẠI
+                </span>
+                <h1 id="headerContestTitle" class="text-2xl sm:text-4xl font-extrabold tracking-tight text-white drop-shadow-sm leading-tight">
+                    TÌM HIỂU CẢI CÁCH HÀNH CHÍNH NĂM 2026
+                </h1>
+
+                <div class="mt-4 inline-flex flex-wrap items-center justify-center gap-x-6 gap-y-2 px-5 py-2.5 rounded-2xl bg-blue-950/35 backdrop-blur-sm border border-white/20 text-xs sm:text-sm text-sky-50">
+                    <div class="flex items-center gap-2">
+                        <i class="fa-regular fa-calendar-check text-amber-300"></i>
+                        <span>Bắt đầu: <strong id="displayStartTime" class="text-white">01/01/2026 07:30</strong></span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <i class="fa-regular fa-calendar-xmark text-amber-300"></i>
+                        <span>Kết thúc: <strong id="displayEndTime" class="text-white">31/12/2026 17:00</strong></span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <i class="fa-solid fa-stopwatch text-amber-300"></i>
+                        <span>Thời gian làm bài: <strong class="text-amber-200">30 phút</strong></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- NỘI DUNG CHÍNH -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 py-6 space-y-6">
+
+        <!-- Cảnh báo trạng thái thời gian thi -->
+        <div id="contestTimeAlert" class="hidden rounded-2xl p-4 border flex items-center gap-3 text-sm font-semibold bg-amber-50 border-amber-300 text-amber-900">
+            <i class="fa-solid fa-circle-info text-amber-600 text-lg shrink-0"></i>
+            <span id="contestTimeAlertText"></span>
+        </div>
+
+        <!-- MÀN HÌNH 1: TRANG CHỦ GIỚI THIỆU & ĐĂNG KÝ DỰ THI -->
+        <section id="viewHome" class="space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+                <!-- Cột trái: Thể lệ & Cơ cấu giải thưởng -->
+                <div class="lg:col-span-7 space-y-6">
+                    <!-- Thể lệ cuộc thi -->
+                    <div class="card-friendly rounded-3xl p-6">
+                        <div class="flex items-center gap-3 mb-4 pb-3 border-b border-blue-100">
+                            <div class="w-10 h-10 rounded-2xl bg-blue-100 text-blue-700 flex items-center justify-center text-lg">
+                                <i class="fa-solid fa-book-open-reader"></i>
+                            </div>
+                            <div>
+                                <h2 class="text-lg font-extrabold text-blue-950">Thể lệ cuộc thi</h2>
+                                <p class="text-xs text-slate-500">Vui lòng đọc kỹ quy định trước khi bắt đầu làm bài</p>
+                            </div>
+                        </div>
+                        <div id="displayRulesContent" class="text-sm text-slate-700 whitespace-pre-line leading-relaxed space-y-1"></div>
+                    </div>
+
+                    <!-- Cơ cấu giải thưởng -->
+                    <div class="card-friendly rounded-3xl p-6">
+                        <div class="flex items-center gap-3 mb-4 pb-3 border-b border-amber-100">
+                            <div class="w-10 h-10 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-lg">
+                                <i class="fa-solid fa-trophy"></i>
+                            </div>
+                            <div>
+                                <h2 class="text-lg font-extrabold text-blue-950">Cơ cấu giải thưởng</h2>
+                                <p class="text-xs text-slate-500">Các danh hiệu & phần thưởng dành cho cá nhân, tập thể xuất sắc</p>
+                            </div>
+                        </div>
+                        <div id="displayPrizesContent" class="text-sm text-slate-700 whitespace-pre-line leading-relaxed bg-gradient-to-br from-sky-50 to-amber-50/50 p-4 rounded-2xl border border-sky-100"></div>
+                    </div>
+                </div>
+
+                <!-- Cột phải: Đăng nhập Gmail & Thông tin dự thi -->
+                <div class="lg:col-span-5">
+                    <div class="card-friendly rounded-3xl p-6 sticky top-4">
+                        <div class="flex items-center gap-3 mb-5 pb-3 border-b border-blue-100">
+                            <div class="w-10 h-10 rounded-2xl bg-sky-600 text-white flex items-center justify-center text-lg shadow">
+                                <i class="fa-solid fa-id-card"></i>
+                            </div>
+                            <div>
+                                <h2 class="text-lg font-extrabold text-blue-950">Đăng ký phòng thi</h2>
+                                <p class="text-xs text-slate-500">Mỗi tài khoản Gmail chỉ được dự thi 01 lần</p>
+                            </div>
+                        </div>
+
+                        <!-- Bước 1: Đăng nhập Gmail -->
+                        <div class="mb-5">
+                            <label class="block text-xs font-bold uppercase tracking-wider text-blue-900 mb-2">
+                                Bước 1: Tài khoản Gmail dự thi <span class="text-red-500">*</span>
+                            </label>
+
+                            <div id="gmailNotLoggedBox" class="p-4 rounded-2xl bg-sky-50 border border-sky-200 text-center">
+                                <p class="text-xs text-slate-600 mb-3">Vui lòng đăng nhập bằng tài khoản Gmail cá nhân để xác thực lượt thi duy nhất.</p>
+                                <button type="button" onclick="openGoogleLoginSim()" class="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-slate-50 text-slate-800 font-bold text-sm border border-slate-300 shadow-sm flex items-center justify-center gap-2.5 transition">
+                                    <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" class="w-5 h-5">
+                                    <span>Đăng nhập bằng Gmail</span>
+                                </button>
+                            </div>
+
+                            <div id="gmailLoggedBox" class="hidden p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-between gap-3">
+                                <div class="flex items-center gap-3 min-w-0">
+                                    <div class="w-9 h-9 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold text-sm shrink-0" id="userAvatarLetter">A</div>
+                                    <div class="min-w-0">
+                                        <p id="loggedUserEmail" class="text-xs font-extrabold text-emerald-950 truncate"></p>
+                                        <p class="text-[11px] text-emerald-700 font-medium">Đã xác thực tài khoản Gmail</p>
+                                    </div>
+                                </div>
+                                <button type="button" onclick="logoutGoogleSim()" class="text-xs font-bold text-red-600 hover:text-red-700 px-2.5 py-1 rounded-lg hover:bg-red-50 transition shrink-0">
+                                    Đổi Gmail
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Bước 2: Thông tin thí sinh -->
+                        <form id="examRegistrationForm" onsubmit="startExam(event)" class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-bold uppercase tracking-wider text-blue-900 mb-1.5">
+                                    Họ và tên thí sinh <span class="text-red-500">*</span>
+                                </label>
+                                <input type="text" id="inputFullName" required placeholder="Ví dụ: Nguyễn Văn An"
+                                    class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none text-sm font-medium bg-slate-50 focus:bg-white transition">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold uppercase tracking-wider text-blue-900 mb-1.5">
+                                    Đơn vị hiện đang công tác <span class="text-red-500">*</span>
+                                </label>
+                                <select id="selectUnit" required
+                                    class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none text-sm font-medium bg-slate-50 focus:bg-white transition">
+                                    <option value="">-- Chọn đơn vị công tác --</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold uppercase tracking-wider text-blue-900 mb-1.5">
+                                    Số điện thoại liên hệ
+                                </label>
+                                <input type="tel" id="inputPhone" placeholder="Ví dụ: 0912345678"
+                                    class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none text-sm font-medium bg-slate-50 focus:bg-white transition">
+                            </div>
+
+                            <div class="p-3.5 rounded-2xl bg-blue-50 border border-blue-100 text-xs text-blue-900 space-y-1">
+                                <p class="font-bold"><i class="fa-solid fa-circle-check text-blue-600 mr-1"></i> Cấu trúc bài làm:</p>
+                                <p>• <strong>20 câu trắc nghiệm</strong> (đảo ngẫu nhiên câu hỏi & đáp án A, B, C, D).</p>
+                                <p>• <strong>01 câu tự luận</strong> dự đoán số người trả lời đúng toàn bộ (số nguyên dương).</p>
+                                <p>• Thời gian tối đa: <strong>30 phút</strong>.</p>
+                            </div>
+
+                            <button type="submit" id="btnStartExam"
+                                class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-sky-600 to-blue-700 hover:from-sky-500 hover:to-blue-600 text-white font-extrabold text-sm shadow-lg shadow-blue-600/25 flex items-center justify-center gap-2 transition transform active:scale-[0.99]">
+                                <i class="fa-solid fa-play"></i>
+                                <span>BẮT ĐẦU LÀM BÀI THI</span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- MÀN HÌNH 2: PHÒNG THI TRỰC TUYẾN -->
+        <section id="viewExam" class="hidden space-y-6">
+            <!-- Thanh thông tin & đồng hồ đếm ngược -->
+            <div class="card-friendly rounded-3xl p-4 sm:p-5 sticky top-3 z-30 flex flex-wrap items-center justify-between gap-4 border-2 border-blue-200">
+                <div class="space-y-0.5">
+                    <p class="text-xs font-bold text-sky-700 uppercase">Thí sinh dự thi</p>
+                    <p id="examUserInfo" class="text-sm sm:text-base font-extrabold text-blue-950"></p>
+                    <p id="examUserUnit" class="text-xs text-slate-500"></p>
+                </div>
+
+                <div class="flex items-center gap-3 sm:gap-4">
+                    <div class="text-right">
+                        <p class="text-[11px] font-bold uppercase text-slate-500">Đã trả lời</p>
+                        <p id="answeredProgressText" class="text-sm font-extrabold text-blue-700">0 / 20 câu</p>
+                    </div>
+
+                    <div id="timerBox" class="px-4 py-2.5 rounded-2xl bg-blue-900 text-white flex items-center gap-2.5 shadow">
+                        <i class="fa-regular fa-clock text-amber-300 text-lg"></i>
+                        <div>
+                            <p class="text-[10px] uppercase tracking-wider text-sky-200 leading-none">Thời gian còn lại</p>
+                            <p id="timerDisplay" class="text-lg sm:text-xl font-extrabold font-mono tracking-wider">30:00</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Danh sách 20 câu hỏi trắc nghiệm -->
+            <div id="questionsContainer" class="space-y-4"></div>
+
+            <!-- Câu hỏi phụ tự luận -->
+            <div class="card-friendly rounded-3xl p-6 border-2 border-amber-300 bg-gradient-to-br from-white to-amber-50/40">
+                <div class="flex items-start gap-3 mb-3">
+                    <span class="px-3 py-1 rounded-xl bg-amber-500 text-white text-xs font-extrabold shrink-0">CÂU HỎI PHỤ (TỰ LUẬN)</span>
+                    <h3 class="text-sm sm:text-base font-extrabold text-blue-950 leading-snug">
+                        Theo bạn, có bao nhiêu thí sinh tham gia cuộc thi trả lời đúng toàn bộ các câu hỏi trắc nghiệm?
+                    </h3>
+                </div>
+                <p class="text-xs text-slate-600 mb-3">
+                    <i class="fa-solid fa-triangle-exclamation text-amber-500 mr-1"></i>
+                    Chỉ nhập <strong>số nguyên dương, số tự nhiên</strong> (ví dụ: 0, 1, 5, 12...). Không nhập chữ cái hoặc số thập phân.
+                </p>
+                <div class="max-w-xs">
+                    <input type="text" inputmode="numeric" id="inputEssayPrediction" placeholder="Nhập số tự nhiên (vd: 5)"
+                        oninput="sanitizePositiveInteger(this)"
+                        class="w-full px-4 py-3 rounded-xl border-2 border-amber-300 focus:border-amber-500 focus:ring-2 focus:ring-amber-200 outline-none text-base font-extrabold text-blue-950 bg-white">
+                </div>
+            </div>
+
+            <!-- Nút nộp bài -->
+            <div class="flex flex-wrap items-center justify-between gap-4 card-friendly rounded-3xl p-5">
+                <button type="button" onclick="confirmCancelExam()" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-100 text-xs sm:text-sm font-bold transition">
+                    <i class="fa-solid fa-arrow-left mr-1.5"></i> Quay lại trang chủ
+                </button>
+
+                <button type="button" onclick="confirmSubmitExam()" class="px-7 py-3.5 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-extrabold text-sm sm:text-base shadow-lg shadow-emerald-600/25 flex items-center gap-2 transition">
+                    <i class="fa-solid fa-paper-plane"></i>
+                    <span>NỘP BÀI DỰ THI</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- MÀN HÌNH 3: KẾT QUẢ BÀI THI -->
+        <section id="viewResult" class="hidden max-w-2xl mx-auto">
+            <div class="card-friendly rounded-3xl p-6 sm:p-8 text-center space-y-6">
+                <div class="w-16 h-16 rounded-3xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-3xl mx-auto shadow-inner">
+                    <i class="fa-solid fa-circle-check"></i>
+                </div>
+
+                <div>
+                    <span class="inline-block px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold mb-2">
+                        HOÀN THÀNH BÀI DỰ THI
+                    </span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-blue-950">Chúc mừng bạn đã hoàn thành bài thi!</h2>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-1">Kết quả và lượt dự thi của tài khoản Gmail đã được ghi nhận trên hệ thống.</p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-left">
+                    <div class="p-4 rounded-2xl bg-sky-50 border border-sky-100">
+                        <p class="text-[11px] font-bold uppercase text-sky-700">Số câu đúng</p>
+                        <p id="resCorrectCount" class="text-2xl font-extrabold text-blue-950 mt-1">0 / 20</p>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-amber-50 border border-amber-100">
+                        <p class="text-[11px] font-bold uppercase text-amber-700">Dự đoán câu phụ</p>
+                        <p id="resPrediction" class="text-2xl font-extrabold text-amber-900 mt-1">0</p>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                        <p class="text-[11px] font-bold uppercase text-slate-600">Thời gian làm bài</p>
+                        <p id="resTimeTaken" class="text-base font-extrabold text-slate-800 mt-2">00:00</p>
+                    </div>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-left text-xs sm:text-sm space-y-1.5">
+                    <p><span class="text-slate-500">Họ và tên:</span> <strong id="resFullName" class="text-slate-800"></strong></p>
+                    <p><span class="text-slate-500">Tài khoản Gmail:</span> <strong id="resEmail" class="text-slate-800"></strong></p>
+                    <p><span class="text-slate-500">Đơn vị công tác:</span> <strong id="resUnit" class="text-slate-800"></strong></p>
+                </div>
+
+                <button type="button" onclick="returnToHome()" class="px-6 py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-sm shadow transition">
+                    <i class="fa-solid fa-house mr-1.5"></i> Về trang chủ cuộc thi
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-blue-950 text-sky-200/80 border-t border-blue-900 py-4 text-center text-xs mt-auto">
+        <p id="footerText">© 2026 Ban Tổ Chức Cuộc thi trực tuyến - UBND Phường Thống Nhất.</p>
+    </footer>
+
+    <!-- MODAL 1: ĐĂNG NHẬP GMAIL -->
+    <div id="googleLoginModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div class="flex items-center gap-2">
+                    <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" class="w-5 h-5">
+                    <h3 class="font-extrabold text-slate-800 text-base">Đăng nhập tài khoản Gmail</h3>
+                </div>
+                <button type="button" onclick="closeGoogleLoginSim()" class="text-slate-400 hover:text-slate-700">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <form onsubmit="submitGoogleLoginSim(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Địa chỉ Gmail của bạn <span class="text-red-500">*</span></label>
+                    <input type="email" id="simGmailInput" required placeholder="tenban@gmail.com"
+                        class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-blue-500 outline-none text-sm font-medium">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Họ tên hiển thị (tùy chọn)</label>
+                    <input type="text" id="simNameInput" placeholder="Tự động điền vào ô Họ và tên"
+                        class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-blue-500 outline-none text-sm">
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeGoogleLoginSim()" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50">Hủy</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow">Xác nhận Gmail</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 2: ĐĂNG NHẬP & TRANG QUẢN TRỊ ADMIN -->
+    <div id="adminModal" class="fixed inset-0 z-50 hidden bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
+        <div class="bg-white rounded-3xl max-w-5xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-blue-100 overflow-hidden">
+
+            <!-- Header Admin -->
+            <div class="bg-gradient-to-r from-blue-900 to-sky-800 text-white px-6 py-4 flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-user-shield text-amber-300 text-xl"></i>
+                    <div>
+                        <h3 class="font-extrabold text-base sm:text-lg">Bảng Quản Trị Ban Tổ Chức</h3>
+                        <p class="text-[11px] text-sky-200">Cấu hình cuộc thi, đơn vị công tác, ngân hàng đề thi & kết quả</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeAdminModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Form nhập mật khẩu Admin -->
+            <div id="adminLoginPanel" class="p-8 sm:p-12 flex flex-col items-center justify-center text-center space-y-4">
+                <div class="w-14 h-14 rounded-2xl bg-blue-100 text-blue-700 flex items-center justify-center text-2xl">
+                    <i class="fa-solid fa-lock"></i>
+                </div>
+                <div>
+                    <h4 class="text-lg font-extrabold text-blue-950">Xác thực quyền Quản trị viên</h4>
+                    <p class="text-xs text-slate-500 mt-1">Mật khẩu mặc định: <code class="px-2 py-0.5 rounded bg-slate-100 font-bold text-blue-700">admin2026</code></p>
+                </div>
+                <form onsubmit="verifyAdminPassword(event)" class="w-full max-w-xs space-y-3">
+                    <input type="password" id="adminPasswordInput" required placeholder="Nhập mật khẩu quản trị..."
+                        class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-blue-500 outline-none text-sm text-center font-bold">
+                    <button type="submit" class="w-full py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-sm font-extrabold shadow transition">
+                        Đăng nhập Quản trị
+                    </button>
+                </form>
+            </div>
+
+            <!-- Nội dung chính sau khi đăng nhập Admin -->
+            <div id="adminDashboardPanel" class="hidden flex-grow flex flex-col min-h-0">
+                <!-- Thanh Tab -->
+                <div class="flex flex-wrap gap-1.5 px-6 pt-4 pb-2 border-b border-slate-200 bg-slate-50 shrink-0">
+                    <button type="button" id="tabBtnConfig" onclick="switchAdminTab('config')" class="admin-tab-btn px-4 py-2 rounded-xl text-xs font-extrabold bg-blue-700 text-white shadow-sm transition">
+                        1. Thông tin cuộc thi
+                    </button>
+                    <button type="button" id="tabBtnUnits" onclick="switchAdminTab('units')" class="admin-tab-btn px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 transition">
+                        2. Đơn vị công tác (<span id="adminUnitCount">0</span>)
+                    </button>
+                    <button type="button" id="tabBtnQuestions" onclick="switchAdminTab('questions')" class="admin-tab-btn px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 transition">
+                        3. Ngân hàng đề (<span id="adminBankCount">0</span>)
+                    </button>
+                    <button type="button" id="tabBtnResults" onclick="switchAdminTab('results')" class="admin-tab-btn px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 transition">
+                        4. Kết quả thi (<span id="adminResultCount">0</span>)
+                    </button>
+                </div>
+
+                <!-- Vùng nội dung cuộn -->
+                <div class="p-6 overflow-y-auto custom-scrollbar space-y-6 flex-grow">
+
+                    <!-- TAB 1: THÔNG TIN CUỘC THI -->
+                    <div id="adminTabConfig" class="space-y-4">
+                        <form onsubmit="saveContestConfig(event)" class="space-y-4">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Cơ quan / Đơn vị tổ chức</label>
+                                    <input type="text" id="cfgOrgName" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm font-semibold">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Dòng mô tả phụ</label>
+                                    <input type="text" id="cfgSubtitle" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Tên cuộc thi (dễ dàng đổi cho từng cuộc thi)</label>
+                                <input type="text" id="cfgTitle" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm font-extrabold text-blue-950">
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Thời gian bắt đầu cuộc thi</label>
+                                    <input type="datetime-local" id="cfgStartTime" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm font-medium">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Thời gian kết thúc cuộc thi</label>
+                                    <input type="datetime-local" id="cfgEndTime" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm font-medium">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Thể lệ cuộc thi</label>
+                                <textarea id="cfgRules" rows="5" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm leading-relaxed"></textarea>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Cơ cấu giải thưởng</label>
+                                <textarea id="cfgPrizes" rows="5" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm leading-relaxed"></textarea>
+                            </div>
+
+                            <div class="flex justify-end pt-2">
+                                <button type="submit" class="px-6 py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs sm:text-sm font-extrabold shadow flex items-center gap-2 transition">
+                                    <i class="fa-solid fa-floppy-disk"></i>
+                                    <span>Lưu & Cập nhật Trang chủ</span>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- TAB 2: ĐƠN VỊ CÔNG TÁC -->
+                    <div id="adminTabUnits" class="hidden space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <h4 class="font-extrabold text-blue-950 text-sm">Danh sách đơn vị công tác (<span id="adminUnitListTotal">0</span> đơn vị)</h4>
+                                <p class="text-xs text-slate-500">Thêm mới, sửa tên hoặc xóa đơn vị; hệ thống tự động cập nhật vào ô chọn của thí sinh.</p>
+                            </div>
+                            <button type="button" onclick="resetDefaultUnits()" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-100 transition">
+                                <i class="fa-solid fa-rotate-left mr-1"></i> Khôi phục mặc định
+                            </button>
+                        </div>
+
+                        <form onsubmit="addNewUnit(event)" class="flex gap-2">
+                            <input type="text" id="inputNewUnitName" required placeholder="Nhập tên đơn vị công tác mới..."
+                                class="flex-grow px-4 py-2.5 rounded-xl border border-slate-300 focus:border-blue-500 outline-none text-sm">
+                            <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold shadow shrink-0 transition">
+                                <i class="fa-solid fa-plus mr-1"></i> Thêm đơn vị
+                            </button>
+                        </form>
+
+                        <div id="adminUnitList" class="space-y-2"></div>
+                    </div>
+
+                    <!-- TAB 3: NGÂN HÀNG ĐỀ THI -->
+                    <div id="adminTabQuestions" class="hidden space-y-5">
+                        <div class="p-4 rounded-2xl bg-sky-50 border border-sky-200 space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div>
+                                    <h4 class="font-extrabold text-blue-950 text-sm">Tải lên Ngân hàng đề thi (Word .docx hoặc Excel .xlsx)</h4>
+                                    <p class="text-xs text-slate-600 mt-0.5">
+                                        • <strong>File Word (.docx):</strong> Mỗi câu có 4 đáp án A, B, C, D; đáp án đúng được <strong>in đậm</strong> hoặc <strong>bôi chữ màu đỏ</strong>.<br>
+                                        • <strong>File Excel (.xlsx):</strong> Các cột <em>Câu hỏi | Đáp án A | Đáp án B | Đáp án C | Đáp án D | Đáp án đúng (A/B/C/D)</em>.
+                                    </p>
+                                </div>
+                                <button type="button" onclick="resetDefaultBank()" class="px-3 py-1.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-xs font-bold text-slate-700 transition">
+                                    <i class="fa-solid fa-rotate-left mr-1"></i> Khôi phục đề gốc
+                                </button>
+                            </div>
+
+                            <div class="flex flex-wrap items-center gap-3 pt-1">
+                                <label class="cursor-pointer px-4 py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs font-extrabold shadow flex items-center gap-2 transition">
+                                    <i class="fa-solid fa-file-word"></i>
+                                    <span>Chọn file Word (.docx)</span>
+                                    <input type="file" accept=".docx" onchange="handleWordUpload(event)" class="hidden">
+                                </label>
+
+                                <label class="cursor-pointer px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold shadow flex items-center gap-2 transition">
+                                    <i class="fa-solid fa-file-excel"></i>
+                                    <span>Chọn file Excel (.xlsx, .xls)</span>
+                                    <input type="file" accept=".xlsx,.xls" onchange="handleExcelUpload(event)" class="hidden">
+                                </label>
+                            </div>
+
+                            <p id="uploadStatusMsg" class="hidden text-xs font-bold pt-1"></p>
+                        </div>
+
+                        <div id="adminQuestionList" class="space-y-2.5"></div>
+                    </div>
+
+                    <!-- TAB 4: KẾT QUẢ THI -->
+                    <div id="adminTabResults" class="hidden space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <div>
+                                <h4 class="font-extrabold text-blue-950 text-sm">Danh sách kết quả dự thi trực tuyến</h4>
+                                <p class="text-xs text-slate-500">Tự động cập nhật khi thí sinh nộp bài</p>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button type="button" onclick="exportResultsExcel()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow flex items-center gap-1.5 transition">
+                                    <i class="fa-solid fa-file-export"></i> Xuất Excel
+                                </button>
+                                <button type="button" onclick="confirmClearResults()" class="px-3.5 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold transition">
+                                    <i class="fa-solid fa-trash-can mr-1"></i> Xóa dữ liệu
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="overflow-x-auto rounded-2xl border border-slate-200">
+                            <table class="w-full text-left border-collapse text-xs">
+                                <thead class="bg-blue-900 text-white">
+                                    <tr>
+                                        <th class="p-3">STT</th>
+                                        <th class="p-3">Họ và tên</th>
+                                        <th class="p-3">Gmail</th>
+                                        <th class="p-3">Đơn vị công tác</th>
+                                        <th class="p-3 text-center">Điểm (/20)</th>
+                                        <th class="p-3 text-center">Dự đoán</th>
+                                        <th class="p-3">Thời gian</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="adminResultsTableBody" class="divide-y divide-slate-100 bg-white">
+                                    <tr><td colspan="7" class="p-6 text-center text-slate-400">Chưa có thí sinh nào hoàn thành bài dự thi.</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 3: THÔNG BÁO / XÁC NHẬN CHUNG -->
+    <div id="messageModal" class="fixed inset-0 z-[60] hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 text-center space-y-4">
+            <div id="msgIconBox" class="w-12 h-12 rounded-2xl bg-blue-100 text-blue-600 flex items-center justify-center text-xl mx-auto">
+                <i class="fa-solid fa-circle-info"></i>
+            </div>
+            <div>
+                <h4 id="msgTitle" class="text-base font-extrabold text-slate-800"></h4>
+                <p id="msgBody" class="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed"></p>
+            </div>
+            <div id="msgActions" class="flex justify-center gap-2 pt-1">
+                <button type="button" onclick="closeMessageModal()" class="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition">Đã hiểu</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODULE LƯU TRỮ ĐÁM MÂY FIREBASE (KÍCH HOẠT KHI CÓ CẤU HÌNH) -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, onSnapshot, collection, deleteDoc, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'phuong-thong-nhat-exam';
+        let db = null;
+        let auth = null;
+        let isCloudReady = false;
+
+        async function initCloudStorage() {
+            try {
+                if (typeof __firebase_config === 'undefined') return;
+                const firebaseConfig = JSON.parse(__firebase_config);
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+
+                if (!auth.currentUser) return;
+                isCloudReady = true;
+
+                const settingsDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'contest_settings', 'main');
+                onSnapshot(settingsDocRef, (snap) => {
+                    if (snap.exists()) {
+                        const data = snap.data();
+                        if (data.contestConfig) {
+                            window.contestConfig = data.contestConfig;
+                            window.applyContestConfigToUI();
+                        }
+                        if (Array.isArray(data.unitList) && data.unitList.length > 0) {
+                            window.unitList = data.unitList;
+                            window.renderUnitDropdown();
+                            if (typeof window.renderAdminUnits === 'function') window.renderAdminUnits();
+                        }
+                        if (Array.isArray(data.questionBank) && data.questionBank.length > 0) {
+                            window.questionBank = data.questionBank;
+                            window.updateBankCountUI();
+                            if (typeof window.renderAdminQuestions === 'function') window.renderAdminQuestions();
+                        }
+                    }
+                });
+
+                const resultsColRef = collection(db, 'artifacts', appId, 'public', 'data', 'exam_results');
+                onSnapshot(resultsColRef, (snapshot) => {
+                    const cloudResults = [];
+                    snapshot.forEach(docItem => {
+                        cloudResults.push({ docId: docItem.id, ...docItem.data() });
+                    });
+                    window.submittedResults = cloudResults;
+                    if (typeof window.renderAdminResults === 'function') {
+                        window.renderAdminResults();
+                    }
+                });
+            } catch (error) {
+                console.error("Không thể khởi tạo lưu trữ đám mây:", error);
+            }
+        }
+
+        window.syncSettingsToCloud = async function() {
+            if (!isCloudReady || !auth?.currentUser) return;
+            try {
+                const settingsDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'contest_settings', 'main');
+                await setDoc(settingsDocRef, {
+                    contestConfig: window.contestConfig,
+                    unitList: window.unitList,
+                    questionBank: window.questionBank,
+                    updatedAt: new Date().toISOString()
+                }, { merge: true });
+            } catch (e) {
+                console.error("Lỗi lưu cấu hình lên hệ thống:", e);
+            }
+        };
+
+        window.saveResultToCloud = async function(resultRecord) {
+            if (!isCloudReady || !auth?.currentUser) return;
+            try {
+                const safeEmailId = resultRecord.email.toLowerCase().replace(/[^a-z0-9]/g, '_');
+                const resultDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'exam_results', safeEmailId);
+                await setDoc(resultDocRef, resultRecord);
+            } catch (e) {
+                console.error("Lỗi lưu bài dự thi:", e);
+            }
+        };
+
+        window.clearResultsFromCloud = async function() {
+            if (!isCloudReady || !auth?.currentUser) return;
+            try {
+                const resultsColRef = collection(db, 'artifacts', appId, 'public', 'data', 'exam_results');
+                const snapshot = await getDocs(resultsColRef);
+                const deletePromises = [];
+                snapshot.forEach(d => deletePromises.push(deleteDoc(d.ref)));
+                await Promise.all(deletePromises);
+            } catch (e) {
+                console.error("Lỗi xóa dữ liệu trên hệ thống:", e);
+            }
+        };
+
+        initCloudStorage();
+    </script>
+
+    <!-- LOGIC CHÍNH CỦA ỨNG DỤNG -->
+    <script>
+        // 1. NGÂN HÀNG CÂU HỎI MẶC ĐỊNH VỀ CCHC (25 CÂU)
+        const DEFAULT_QUESTIONS = [
+            { question: "Cải cách hành chính nhà nước tập trung vào mấy nội dung trọng tâm chính?", options: ["4 nội dung", "5 nội dung", "6 nội dung", "7 nội dung"], correctIndex: 2 },
+            { question: "Đâu là một trong các nội dung cốt lõi của cải cách hành chính hiện nay?", options: ["Cải cách thể chế", "Cải cách quy hoạch đô thị", "Cải cách chế độ công vụ", "Cả A và C đều đúng"], correctIndex: 3 },
+            { question: "Cơ chế 'một cửa', 'một cửa liên thông' nhằm mục đích chính nào?", options: ["Tăng thêm thủ tục kiểm tra", "Giảm phiền hà, rút ngắn thời gian giải quyết thủ tục cho tổ chức, cá nhân", "Thu thêm phí hành chính", "Hạn chế tiếp nhận hồ sơ trực tuyến"], correctIndex: 1 },
+            { question: "Chuyển đổi số trong cơ quan hành chính nhà nước hướng tới mục tiêu nào?", options: ["Xây dựng chính quyền số, kinh tế số, xã hội số", "Chỉ thay thế máy tính cũ", "Giảm tương tác với người dân", "Tăng bản giấy lưu trữ"], correctIndex: 0 },
+            { question: "Dịch vụ công trực tuyến mức độ toàn trình có đặc điểm nổi bật gì?", options: ["Phải đến trụ sở ký nhận trực tiếp", "Giải quyết hồ sơ hoàn toàn trên môi trường mạng từ tiếp nhận đến trả kết quả", "Chỉ nộp hồ sơ qua bưu điện", "Không cần xác thực thông tin"], correctIndex: 1 },
+            { question: "Chỉ số CCHC (PAR INDEX) dùng để đánh giá nội dung nào?", options: ["Kết quả cải cách hành chính hằng năm của các bộ, ngành, địa phương", "Tốc độ tăng trưởng xuất khẩu", "Số lượng công trình xây dựng", "Mức độ biến động dân số"], correctIndex: 0 },
+            { question: "Chỉ số hài lòng của người dân, tổ chức đối với sự phục vụ của cơ quan hành chính nhà nước gọi là gì?", options: ["PAPI", "SIPAS", "PCI", "CPI"], correctIndex: 1 },
+            { question: "Trong giải quyết thủ tục hành chính, cán bộ, công chức cần thể hiện thái độ như thế nào?", options: ["Quan liêu, hách dịch", "Tận tụy, minh bạch, trách nhiệm, thân thiện", "Né tránh trách nhiệm", "Đùn đẩy hồ sơ"], correctIndex: 1 },
+            { question: "Đề án 06 của Chính phủ tập trung vào lĩnh vực nào?", options: ["Phát triển ứng dụng dữ liệu về dân cư, định danh và xác thực điện tử", "Phát triển năng lượng tái tạo", "Quản lý đất đai nông nghiệp", "Đầu tư hạ tầng giao thông"], correctIndex: 0 },
+            { question: "Tài khoản định danh điện tử mức độ 2 mang lại lợi ích gì cho công dân?", options: ["Thay thế một số giấy tờ truyền thống khi thực hiện thủ tục hành chính", "Chỉ dùng để xem tin tức", "Không có giá trị pháp lý", "Chỉ dùng cho doanh nghiệp nước ngoài"], correctIndex: 0 },
+            { question: "Số hóa hồ sơ, kết quả giải quyết thủ tục hành chính giúp ích gì?", options: ["Tái sử dụng dữ liệu, giảm nộp lại giấy tờ nhiều lần", "Tăng chi phí in ấn", "Làm chậm quy trình xử lý", "Khó tra cứu thông tin"], correctIndex: 0 },
+            { question: "Cải cách tổ chức bộ máy hành chính nhà nước hướng tới yêu cầu gì?", options: ["Tinh gọn, hoạt động hiệu lực, hiệu quả", "Phình to số lượng phòng ban", "Chồng chéo chức năng, nhiệm vụ", "Tăng tầng nấc trung gian"], correctIndex: 0 },
+            { question: "Cải cách chế độ công vụ chú trọng điều gì?", options: ["Xây dựng đội ngũ cán bộ, công chức, viên chức chuyên nghiệp, liêm chính, trách nhiệm", "Giảm tiêu chuẩn đạo đức công vụ", "Kéo dài quy trình tuyển dụng", "Không đánh giá hiệu quả công việc"], correctIndex: 0 },
+            { question: "Cải cách tài chính công nhằm mục tiêu nào?", options: ["Quản lý ngân sách minh bạch, tiết kiệm, hiệu quả, tăng tính tự chủ cho đơn vị sự nghiệp", "Tăng chi thường xuyên không kiểm soát", "Giảm công khai ngân sách", "Trì hoãn quyết toán"], correctIndex: 0 },
+            { question: "Nguyên tắc công khai, minh bạch trong cải cách thủ tục hành chính thể hiện ở đâu?", options: ["Niêm yết rõ ràng quy trình, thành phần hồ sơ, phí, lệ phí và thời hạn giải quyết", "Giữ kín quy trình xử lý", "Tự đặt thêm thủ tục ngoài quy định", "Không thông báo tình trạng hồ sơ"], correctIndex: 0 },
+            { question: "Thanh toán trực tuyến phí, lệ phí thủ tục hành chính mang lại tiện ích gì?", options: ["Nhanh chóng, minh bạch, hạn chế sử dụng tiền mặt", "Bắt buộc dùng tiền mặt tại quầy", "Tăng rủi ro thất lạc tiền", "Chỉ áp dụng cho một số ít thủ tục"], correctIndex: 0 },
+            { question: "Trách nhiệm giải trình của cơ quan hành chính nhà nước có ý nghĩa gì?", options: ["Giải thích, làm rõ thông tin và chịu trách nhiệm về quyết định, hành vi công vụ", "Từ chối cung cấp thông tin chính đáng", "Đổ lỗi cho người dân", "Không tiếp nhận kiến nghị"], correctIndex: 0 },
+            { question: "Đơn giản hóa thủ tục hành chính nhằm mục đích gì?", options: ["Bãi bỏ thủ tục rườm rà, không cần thiết, cắt giảm chi phí tuân thủ", "Tăng số lượng biểu mẫu kê khai", "Yêu cầu nhiều bản sao chứng thực hơn", "Kéo dài ngày hẹn trả kết quả"], correctIndex: 0 },
+            { question: "Văn hóa công sở tại UBND phường cần chú trọng yếu tố nào?", options: ["Chuẩn mực giao tiếp, trang phục gọn gàng, đúng giờ, tôn trọng nhân dân", "Làm việc tùy tiện, thiếu phối hợp", "Không giữ gìn vệ sinh nơi làm việc", "Thiếu lắng nghe ý kiến góp ý"], correctIndex: 0 },
+            { question: "Phản ánh, kiến nghị của người dân về quy định hành chính được tiếp nhận qua kênh nào?", options: ["Cổng Dịch vụ công Quốc gia, đường dây nóng, hộp thư góp ý, bộ phận Một cửa", "Chỉ tiếp nhận vào cuối năm", "Không có kênh tiếp nhận", "Chỉ tiếp nhận qua mạng xã hội không chính thức"], correctIndex: 0 },
+            { question: "Xây dựng chính quyền điện tử hướng tới chính quyền số nhằm mục tiêu cốt lõi nào?", options: ["Phục vụ người dân và doanh nghiệp ngày càng tốt hơn, nhanh hơn", "Tăng áp lực cho người dân", "Thay thế hoàn toàn vai trò lãnh đạo", "Giảm tính công khai"], correctIndex: 0 },
+            { question: "Việc rà soát, cập nhật thủ tục hành chính kịp thời giúp ích gì?", options: ["Đảm bảo thực hiện đúng quy định pháp luật hiện hành, tránh sai sót", "Gây lúng túng cho cán bộ", "Làm chậm tiến độ giải quyết", "Không cần thiết thực hiện"], correctIndex: 0 },
+            { question: "Nâng cao năng lực số cho cán bộ, công chức phường giúp ích gì?", options: ["Sử dụng thành thạo phần mềm nghiệp vụ, hồ sơ điện tử, chữ ký số", "Chỉ dùng sổ sách viết tay", "Tránh sử dụng thiết bị thông minh", "Giảm hiệu quả phối hợp"], correctIndex: 0 },
+            { question: "Đánh giá mức độ hài lòng của người dân thông qua khảo sát giúp ích gì cho chính quyền?", options: ["Nhận diện điểm mạnh, điểm hạn chế để kịp thời khắc phục, nâng chất lượng phục vụ", "Chỉ để thống kê hình thức", "Không cần quan tâm kết quả khảo sát", "Giảm động lực cải cách"], correctIndex: 0 },
+            { question: "Phương châm hành động trong cải cách hành chính gắn với phục vụ nhân dân là gì?", options: ["Lấy người dân và doanh nghiệp làm trung tâm phục vụ", "Lấy sự thuận tiện của cơ quan làm chính", "Hạn chế tiếp xúc người dân", "Hình thức, đối phó"], correctIndex: 0 }
+        ];
+
+        // 2. CẤU HÌNH CUỘC THI, ĐƠN VỊ & TRẠNG THÁI
+        window.contestConfig = {
+            orgName: "UBND PHƯỜNG THỐNG NHẤT",
+            subtitle: "Cuộc thi trực tuyến dành cho cán bộ, công chức, viên chức",
+            title: "TÌM HIỂU CẢI CÁCH HÀNH CHÍNH NĂM 2026",
+            startTime: "2026-01-01T07:30",
+            endTime: "2026-12-31T17:00",
+            rules: "• Đối tượng dự thi: Toàn thể cán bộ, công chức, viên chức, người lao động đang công tác tại các cơ quan, đơn vị thuộc Phường Thống Nhất.\n• Hình thức thi: Thi trắc nghiệm trực tuyến trên máy tính hoặc điện thoại thông minh có kết nối Internet.\n• Cấu trúc đề thi: Mỗi bài thi gồm 20 câu hỏi trắc nghiệm ngẫu nhiên (đảo câu hỏi và đáp án) và 01 câu hỏi phụ dự đoán số người trả lời đúng toàn bộ.\n• Thời gian làm bài: Tối đa 30 phút kể từ lúc bấm bắt đầu.\n• Quy định lượt thi: Mỗi thí sinh đăng nhập bằng tài khoản Gmail cá nhân và chỉ được tham gia dự thi duy nhất 01 lần.",
+            prizes: "🥇 01 Giải Nhất: Giấy khen của Chủ tịch UBND Phường kèm tiền thưởng 1.500.000 đồng.\n🥈 02 Giải Nhì: Giấy khen của Chủ tịch UBND Phường kèm tiền thưởng 1.000.000 đồng/giải.\n🥉 03 Giải Ba: Giấy khen của Chủ tịch UBND Phường kèm tiền thưởng 700.000 đồng/giải.\n🏅 05 Giải Khuyến khích: Giấy khen của Chủ tịch UBND Phường kèm tiền thưởng 400.000 đồng/giải.\n🏆 Giải Tập thể: Trao cho 02 đơn vị có tỷ lệ cán bộ, công chức tham gia đạt 100% và có kết quả cao nhất."
+        };
+
+        const DEFAULT_UNITS = [
+            "Đảng ủy - HĐND - UBND Phường Thống Nhất",
+            "Ủy ban MTTQ và các đoàn thể Phường",
+            "Bộ phận Tiếp nhận và Trả kết quả (Một cửa)",
+            "Công an Phường Thống Nhất",
+            "Ban Chỉ huy Quân sự Phường",
+            "Trạm Y tế Phường Thống Nhất",
+            "Trường Mầm non Thống Nhất",
+            "Trường Tiểu học Thống Nhất",
+            "Trường THCS Thống Nhất",
+            "Tổ dân phố / Khu dân cư trên địa bàn Phường",
+            "Đơn vị khác thuộc Phường"
+        ];
+
+        window.unitList = [...DEFAULT_UNITS];
+        let editingUnitIndex = -1;
+        window.questionBank = JSON.parse(JSON.stringify(DEFAULT_QUESTIONS));
+        window.submittedResults = [];
+
+        let currentUser = { email: "", fullName: "", unit: "", phone: "" };
+        let currentExamQuestions = [];
+        let userAnswers = {};
+        let timerInterval = null;
+        let timeRemaining = 30 * 60;
+
+        window.onload = function() {
+            window.applyContestConfigToUI();
+            window.updateBankCountUI();
+            window.renderUnitDropdown();
+            window.renderAdminUnits();
+            window.renderAdminQuestions();
+            window.renderAdminResults();
+        };
+
+        function formatDateTimeVN(isoStr) {
+            if (!isoStr) return "";
+            const d = new Date(isoStr);
+            if (isNaN(d.getTime())) return isoStr;
+            const pad = n => String(n).padStart(2, '0');
+            return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+        }
+
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        window.updateBankCountUI = function() {
+            document.getElementById('adminBankCount').textContent = window.questionBank.length;
+        };
+
+        window.renderUnitDropdown = function() {
+            const selectEl = document.getElementById('selectUnit');
+            const currentVal = selectEl.value;
+            selectEl.innerHTML = `<option value="">-- Chọn đơn vị công tác --</option>` +
+                window.unitList.map(unit => `<option value="${unit.replace(/"/g, '&quot;')}">${unit}</option>`).join('');
+            if (window.unitList.includes(currentVal)) {
+                selectEl.value = currentVal;
+            }
+            document.getElementById('adminUnitCount').textContent = window.unitList.length;
+            const totalBadge = document.getElementById('adminUnitListTotal');
+            if (totalBadge) totalBadge.textContent = window.unitList.length;
+        };
+
+        function checkContestTimeStatus() {
+            const now = new Date();
+            const start = new Date(window.contestConfig.startTime);
+            const end = new Date(window.contestConfig.endTime);
+
+            const badge = document.getElementById('contestStatusBadge');
+            const alertBox = document.getElementById('contestTimeAlert');
+            const alertText = document.getElementById('contestTimeAlertText');
+            const btnStart = document.getElementById('btnStartExam');
+
+            if (now < start) {
+                badge.className = "inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold bg-amber-400/20 text-amber-100 border border-amber-300/40";
+                badge.innerHTML = `<i class="fa-regular fa-hourglass-half"></i> <span>Sắp diễn ra</span>`;
+                alertBox.classList.remove('hidden');
+                alertText.textContent = `Cổng thi chưa mở. Cuộc thi sẽ bắt đầu vào lúc ${formatDateTimeVN(window.contestConfig.startTime)}.`;
+                btnStart.disabled = true;
+                btnStart.classList.add('opacity-50', 'cursor-not-allowed');
+                return 'UPCOMING';
+            } else if (now > end) {
+                badge.className = "inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold bg-red-400/20 text-red-100 border border-red-300/40";
+                badge.innerHTML = `<i class="fa-solid fa-lock"></i> <span>Đã kết thúc</span>`;
+                alertBox.classList.remove('hidden');
+                alertText.textContent = `Cuộc thi đã kết thúc vào lúc ${formatDateTimeVN(window.contestConfig.endTime)}.`;
+                btnStart.disabled = true;
+                btnStart.classList.add('opacity-50', 'cursor-not-allowed');
+                return 'ENDED';
+            } else {
+                badge.className = "inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold bg-emerald-400/20 text-emerald-100 border border-emerald-300/40";
+                badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-300 animate-ping"></span> <span>Đang diễn ra</span>`;
+                alertBox.classList.add('hidden');
+                btnStart.disabled = false;
+                btnStart.classList.remove('opacity-50', 'cursor-not-allowed');
+                return 'ACTIVE';
+            }
+        }
+
+        window.applyContestConfigToUI = function() {
+            document.title = `${window.contestConfig.title} - ${window.contestConfig.orgName}`;
+            document.getElementById('headerOrgName').textContent = window.contestConfig.orgName;
+            document.getElementById('headerSubtitle').textContent = window.contestConfig.subtitle;
+            document.getElementById('headerContestTitle').textContent = window.contestConfig.title;
+            document.getElementById('displayStartTime').textContent = formatDateTimeVN(window.contestConfig.startTime);
+            document.getElementById('displayEndTime').textContent = formatDateTimeVN(window.contestConfig.endTime);
+            document.getElementById('displayRulesContent').textContent = window.contestConfig.rules;
+            document.getElementById('displayPrizesContent').textContent = window.contestConfig.prizes;
+            document.getElementById('footerText').textContent = `© 2026 Ban Tổ Chức ${window.contestConfig.title} - ${window.contestConfig.orgName}.`;
+
+            document.getElementById('cfgOrgName').value = window.contestConfig.orgName;
+            document.getElementById('cfgSubtitle').value = window.contestConfig.subtitle;
+            document.getElementById('cfgTitle').value = window.contestConfig.title;
+            document.getElementById('cfgStartTime').value = window.contestConfig.startTime;
+            document.getElementById('cfgEndTime').value = window.contestConfig.endTime;
+            document.getElementById('cfgRules').value = window.contestConfig.rules;
+            document.getElementById('cfgPrizes').value = window.contestConfig.prizes;
+
+            checkContestTimeStatus();
+        };
+
+        async function saveContestConfig(e) {
+            e.preventDefault();
+            const startVal = document.getElementById('cfgStartTime').value;
+            const endVal = document.getElementById('cfgEndTime').value;
+            if (new Date(startVal) >= new Date(endVal)) {
+                showMessage("Lỗi mốc thời gian", "Thời gian kết thúc phải diễn ra sau thời gian bắt đầu!", "error");
+                return;
+            }
+            window.contestConfig = {
+                orgName: document.getElementById('cfgOrgName').value.trim(),
+                subtitle: document.getElementById('cfgSubtitle').value.trim(),
+                title: document.getElementById('cfgTitle').value.trim(),
+                startTime: startVal,
+                endTime: endVal,
+                rules: document.getElementById('cfgRules').value.trim(),
+                prizes: document.getElementById('cfgPrizes').value.trim()
+            };
+            window.applyContestConfigToUI();
+            if (typeof window.syncSettingsToCloud === 'function') await window.syncSettingsToCloud();
+            showMessage("Đã lưu cấu hình", "Thông tin cuộc thi đã được cập nhật lên trang chủ.", "success");
+        }
+
+        // 3. ĐĂNG NHẬP GMAIL
+        function openGoogleLoginSim() {
+            document.getElementById('simGmailInput').value = currentUser.email || "";
+            document.getElementById('simNameInput').value = currentUser.fullName || "";
+            document.getElementById('googleLoginModal').classList.remove('hidden');
+        }
+
+        function closeGoogleLoginSim() {
+            document.getElementById('googleLoginModal').classList.add('hidden');
+        }
+
+        function submitGoogleLoginSim(e) {
+            e.preventDefault();
+            const emailInput = document.getElementById('simGmailInput').value.trim().toLowerCase();
+            const nameInput = document.getElementById('simNameInput').value.trim();
+
+            if (!emailInput.endsWith("@gmail.com")) {
+                showMessage("Lưu ý tài khoản", "Vui lòng nhập địa chỉ Gmail hợp lệ (dạng tenban@gmail.com).", "error");
+                return;
+            }
+
+            const alreadyTaken = window.submittedResults.some(r => r.email.toLowerCase() === emailInput);
+            if (alreadyTaken) {
+                closeGoogleLoginSim();
+                showMessage("Tài khoản đã dự thi!", `Tài khoản Gmail (${emailInput}) đã hoàn thành bài thi trước đó. Mỗi tài khoản chỉ được tham gia 01 lần.`, "error");
+                return;
+            }
+
+            currentUser.email = emailInput;
+            if (nameInput) {
+                currentUser.fullName = nameInput;
+                document.getElementById('inputFullName').value = nameInput;
+            }
+
+            document.getElementById('gmailNotLoggedBox').classList.add('hidden');
+            document.getElementById('gmailLoggedBox').classList.remove('hidden');
+            document.getElementById('loggedUserEmail').textContent = emailInput;
+            document.getElementById('userAvatarLetter').textContent = emailInput.charAt(0).toUpperCase();
+            closeGoogleLoginSim();
+        }
+
+        function logoutGoogleSim() {
+            currentUser.email = "";
+            document.getElementById('gmailLoggedBox').classList.add('hidden');
+            document.getElementById('gmailNotLoggedBox').classList.remove('hidden');
+        }
+
+        // 4. PHÒNG THI TRỰC TUYẾN
+        function startExam(e) {
+            e.preventDefault();
+            const status = checkContestTimeStatus();
+            if (status === 'UPCOMING') {
+                showMessage("Cuộc thi chưa bắt đầu", `Cuộc thi sẽ bắt đầu vào lúc ${formatDateTimeVN(window.contestConfig.startTime)}.`, "info");
+                return;
+            }
+            if (status === 'ENDED') {
+                showMessage("Cuộc thi đã kết thúc", `Thời gian dự thi đã kết thúc vào lúc ${formatDateTimeVN(window.contestConfig.endTime)}.`, "error");
+                return;
+            }
+            if (!currentUser.email) {
+                showMessage("Chưa đăng nhập Gmail", "Vui lòng đăng nhập bằng Gmail ở Bước 1 trước khi bắt đầu.", "error");
+                return;
+            }
+            if (window.submittedResults.some(r => r.email.toLowerCase() === currentUser.email.toLowerCase())) {
+                showMessage("Tài khoản đã dự thi", "Mỗi tài khoản Gmail chỉ được dự thi duy nhất 01 lần.", "error");
+                return;
+            }
+            if (window.questionBank.length < 20) {
+                showMessage("Ngân hàng đề chưa đủ", `Hiện có ${window.questionBank.length} câu, cần tối thiểu 20 câu.`, "error");
+                return;
+            }
+
+            currentUser.fullName = document.getElementById('inputFullName').value.trim();
+            currentUser.unit = document.getElementById('selectUnit').value;
+            currentUser.phone = document.getElementById('inputPhone').value.trim();
+
+            const selected20 = shuffleArray(window.questionBank).slice(0, 20);
+            currentExamQuestions = selected20.map(q => {
+                const indexedOptions = q.options.map((text, idx) => ({
+                    text,
+                    isCorrect: idx === q.correctIndex
+                }));
+                return {
+                    question: q.question,
+                    options: shuffleArray(indexedOptions)
+                };
+            });
+
+            userAnswers = {};
+            timeRemaining = 30 * 60;
+            document.getElementById('inputEssayPrediction').value = "";
+
+            document.getElementById('examUserInfo').textContent = `${currentUser.fullName} (${currentUser.email})`;
+            document.getElementById('examUserUnit').textContent = `Đơn vị: ${currentUser.unit}`;
+
+            renderExamQuestions();
+            updateAnsweredProgress();
+
+            document.getElementById('viewHome').classList.add('hidden');
+            document.getElementById('viewResult').classList.add('hidden');
+            document.getElementById('viewExam').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            clearInterval(timerInterval);
+            updateTimerDisplay();
+            timerInterval = setInterval(() => {
+                timeRemaining--;
+                updateTimerDisplay();
+                if (timeRemaining <= 0) {
+                    clearInterval(timerInterval);
+                    submitExam(true);
+                }
+            }, 1000);
+        }
+
+        function renderExamQuestions() {
+            const container = document.getElementById('questionsContainer');
+            const labels = ['A', 'B', 'C', 'D'];
+
+            container.innerHTML = currentExamQuestions.map((q, qIdx) => `
+                <div class="card-friendly rounded-3xl p-5 sm:p-6 space-y-3.5">
+                    <div class="flex items-start gap-3">
+                        <span class="px-2.5 py-1 rounded-xl bg-blue-100 text-blue-800 text-xs font-extrabold shrink-0">Câu ${qIdx + 1}</span>
+                        <h3 class="text-sm sm:text-base font-bold text-blue-950 leading-snug">${q.question}</h3>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 pl-0 sm:pl-1">
+                        ${q.options.map((opt, optIdx) => `
+                            <button type="button" id="optBtn_${qIdx}_${optIdx}" onclick="selectOption(${qIdx}, ${optIdx})"
+                                class="option-card text-left p-3.5 rounded-2xl border border-slate-200 bg-slate-50/70 hover:bg-sky-50 hover:border-sky-300 flex items-center gap-3 text-xs sm:text-sm font-medium text-slate-800">
+                                <span id="optBadge_${qIdx}_${optIdx}" class="w-7 h-7 rounded-xl bg-white border border-slate-300 text-slate-700 font-extrabold text-xs flex items-center justify-center shrink-0">
+                                    ${labels[optIdx]}
+                                </span>
+                                <span class="leading-snug">${opt.text}</span>
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function selectOption(qIdx, optIdx) {
+            userAnswers[qIdx] = optIdx;
+            for (let i = 0; i < 4; i++) {
+                const btn = document.getElementById(`optBtn_${qIdx}_${i}`);
+                const badge = document.getElementById(`optBadge_${qIdx}_${i}`);
+                if (i === optIdx) {
+                    btn.className = "option-card text-left p-3.5 rounded-2xl border-2 border-blue-600 bg-blue-50 flex items-center gap-3 text-xs sm:text-sm font-bold text-blue-950 shadow-xs";
+                    badge.className = "w-7 h-7 rounded-xl bg-blue-600 border border-blue-600 text-white font-extrabold text-xs flex items-center justify-center shrink-0";
+                } else {
+                    btn.className = "option-card text-left p-3.5 rounded-2xl border border-slate-200 bg-slate-50/70 hover:bg-sky-50 hover:border-sky-300 flex items-center gap-3 text-xs sm:text-sm font-medium text-slate-800";
+                    badge.className = "w-7 h-7 rounded-xl bg-white border border-slate-300 text-slate-700 font-extrabold text-xs flex items-center justify-center shrink-0";
+                }
+            }
+            updateAnsweredProgress();
+        }
+
+        function updateAnsweredProgress() {
+            const count = Object.keys(userAnswers).length;
+            document.getElementById('answeredProgressText').textContent = `${count} / 20 câu`;
+        }
+
+        function updateTimerDisplay() {
+            const mins = Math.floor(timeRemaining / 60);
+            const secs = timeRemaining % 60;
+            document.getElementById('timerDisplay').textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+            const timerBox = document.getElementById('timerBox');
+            if (timeRemaining <= 180) {
+                timerBox.classList.remove('bg-blue-900');
+                timerBox.classList.add('bg-red-600', 'animate-pulse');
+            } else {
+                timerBox.classList.add('bg-blue-900');
+                timerBox.classList.remove('bg-red-600', 'animate-pulse');
+            }
+        }
+
+        function sanitizePositiveInteger(input) {
+            input.value = input.value.replace(/[^0-9]/g, '');
+        }
+
+        function confirmSubmitExam() {
+            const predRaw = document.getElementById('inputEssayPrediction').value.trim();
+            if (predRaw === "" || !/^\d+$/.test(predRaw)) {
+                showMessage("Thiếu câu hỏi phụ", "Vui lòng nhập số nguyên dương, số tự nhiên ở câu hỏi phụ dự đoán trước khi nộp bài.", "error");
+                return;
+            }
+            const answered = Object.keys(userAnswers).length;
+            showConfirm(
+                "Xác nhận nộp bài thi",
+                `Bạn đã trả lời ${answered}/20 câu trắc nghiệm và dự đoán ${predRaw} người. Sau khi nộp bài, bạn sẽ không thể sửa lại. Bạn có chắc muốn nộp?`,
+                () => submitExam(false)
+            );
+        }
+
+        function confirmCancelExam() {
+            showConfirm(
+                "Rời khỏi phòng thi?",
+                "Nếu quay lại trang chủ lúc này, bài làm hiện tại sẽ bị hủy. Bạn có chắc chắn muốn thoát?",
+                () => {
+                    clearInterval(timerInterval);
+                    returnToHome();
+                }
+            );
+        }
+
+        async function submitExam(isAutoTimeout = false) {
+            clearInterval(timerInterval);
+
+            let correctCount = 0;
+            currentExamQuestions.forEach((q, qIdx) => {
+                const chosenIdx = userAnswers[qIdx];
+                if (chosenIdx !== undefined && q.options[chosenIdx].isCorrect) {
+                    correctCount++;
+                }
+            });
+
+            let predictionVal = parseInt(document.getElementById('inputEssayPrediction').value.trim(), 10);
+            if (isNaN(predictionVal) || predictionVal < 0) predictionVal = 0;
+
+            const secondsUsed = (30 * 60) - timeRemaining;
+            const minsUsed = Math.floor(secondsUsed / 60);
+            const secsUsed = secondsUsed % 60;
+            const timeTakenStr = `${minsUsed} phút ${secsUsed} giây`;
+
+            const resultRecord = {
+                id: Date.now(),
+                fullName: currentUser.fullName,
+                email: currentUser.email,
+                unit: currentUser.unit,
+                phone: currentUser.phone,
+                score: correctCount,
+                totalQuestions: 20,
+                prediction: predictionVal,
+                timeTaken: timeTakenStr,
+                submittedAt: new Date().toLocaleString('vi-VN')
+            };
+
+            window.submittedResults.push(resultRecord);
+            if (typeof window.saveResultToCloud === 'function') {
+                await window.saveResultToCloud(resultRecord);
+            }
+            window.renderAdminResults();
+
+            document.getElementById('resCorrectCount').textContent = `${correctCount} / 20`;
+            document.getElementById('resPrediction').textContent = predictionVal;
+            document.getElementById('resTimeTaken').textContent = timeTakenStr;
+            document.getElementById('resFullName').textContent = currentUser.fullName;
+            document.getElementById('resEmail').textContent = currentUser.email;
+            document.getElementById('resUnit').textContent = currentUser.unit;
+
+            document.getElementById('viewExam').classList.add('hidden');
+            document.getElementById('viewResult').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            if (isAutoTimeout) {
+                showMessage("Hết giờ làm bài", "Đã hết 30 phút. Hệ thống đã tự động ghi nhận bài làm của bạn.", "info");
+            }
+        }
+
+        function returnToHome() {
+            document.getElementById('viewExam').classList.add('hidden');
+            document.getElementById('viewResult').classList.add('hidden');
+            document.getElementById('viewHome').classList.remove('hidden');
+            logoutGoogleSim();
+            document.getElementById('examRegistrationForm').reset();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // 5. QUẢN TRỊ ADMIN
+        function openAdminModal() {
+            document.getElementById('adminModal').classList.remove('hidden');
+            document.getElementById('adminLoginPanel').classList.remove('hidden');
+            document.getElementById('adminDashboardPanel').classList.add('hidden');
+            document.getElementById('adminPasswordInput').value = "";
+        }
+
+        function closeAdminModal() {
+            document.getElementById('adminModal').classList.add('hidden');
+        }
+
+        function verifyAdminPassword(e) {
+            e.preventDefault();
+            const pass = document.getElementById('adminPasswordInput').value.trim();
+            if (pass === "admin2026") {
+                document.getElementById('adminLoginPanel').classList.add('hidden');
+                document.getElementById('adminDashboardPanel').classList.remove('hidden');
+                switchAdminTab('config');
+            } else {
+                showMessage("Sai mật khẩu", "Mật khẩu quản trị không đúng (mặc định: admin2026).", "error");
+            }
+        }
+
+        function switchAdminTab(tabName) {
+            ['config', 'units', 'questions', 'results'].forEach(t => {
+                document.getElementById(`adminTab${t.charAt(0).toUpperCase() + t.slice(1)}`).classList.add('hidden');
+                const btn = document.getElementById(`tabBtn${t.charAt(0).toUpperCase() + t.slice(1)}`);
+                btn.className = "admin-tab-btn px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 transition";
+            });
+
+            document.getElementById(`adminTab${tabName.charAt(0).toUpperCase() + tabName.slice(1)}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`tabBtn${tabName.charAt(0).toUpperCase() + tabName.slice(1)}`);
+            activeBtn.className = "admin-tab-btn px-4 py-2 rounded-xl text-xs font-extrabold bg-blue-700 text-white shadow-sm transition";
+
+            if (tabName === 'units') window.renderAdminUnits();
+            if (tabName === 'questions') window.renderAdminQuestions();
+            if (tabName === 'results') window.renderAdminResults();
+        }
+
+        // Quản lý Đơn vị công tác
+        window.renderAdminUnits = function() {
+            const container = document.getElementById('adminUnitList');
+            if (!container) return;
+
+            if (window.unitList.length === 0) {
+                container.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">Chưa có đơn vị công tác nào.</p>`;
+                return;
+            }
+
+            container.innerHTML = window.unitList.map((unit, idx) => {
+                if (editingUnitIndex === idx) {
+                    return `
+                        <div class="flex items-center gap-2 p-2.5 rounded-xl border-2 border-blue-400 bg-blue-50/50 text-xs">
+                            <span class="font-bold text-slate-500 w-6">${idx + 1}.</span>
+                            <input type="text" id="editUnitInput_${idx}" value="${unit.replace(/"/g, '&quot;')}" class="flex-grow px-3 py-1.5 rounded-lg border border-blue-300 outline-none bg-white font-medium text-slate-800">
+                            <button type="button" onclick="saveEditUnit(${idx})" class="px-3 py-1.5 bg-green-600 hover:bg-green-700 text-white rounded-lg font-bold transition">Lưu</button>
+                            <button type="button" onclick="cancelEditUnit()" class="px-2.5 py-1.5 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-lg font-medium transition">Hủy</button>
+                        </div>
+                    `;
+                }
+                return `
+                    <div class="flex items-center justify-between gap-2 p-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-white transition text-xs">
+                        <div class="flex items-center gap-2">
+                            <span class="font-bold text-slate-400 w-5">${idx + 1}.</span>
+                            <span class="font-semibold text-slate-800">${unit}</span>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button type="button" onclick="startEditUnit(${idx})" class="px-2.5 py-1.5 bg-blue-100 hover:bg-blue-200 text-blue-700 rounded-lg font-semibold transition">
+                                <i class="fa-solid fa-pen-to-square"></i> Sửa
+                            </button>
+                            <button type="button" onclick="deleteUnit(${idx})" class="px-2.5 py-1.5 bg-red-100 hover:bg-red-200 text-red-700 rounded-lg font-semibold transition">
+                                <i class="fa-solid fa-trash"></i> Xóa
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        };
+
+        async function addNewUnit(e) {
+            e.preventDefault();
+            const input = document.getElementById('inputNewUnitName');
+            const newName = input.value.trim();
+            if (!newName) return;
+            if (window.unitList.some(u => u.toLowerCase() === newName.toLowerCase())) {
+                showMessage("Trùng tên đơn vị", "Đơn vị công tác này đã tồn tại.", "error");
+                return;
+            }
+            window.unitList.push(newName);
+            input.value = "";
+            window.renderUnitDropdown();
+            window.renderAdminUnits();
+            if (typeof window.syncSettingsToCloud === 'function') await window.syncSettingsToCloud();
+        }
+
+        function startEditUnit(idx) {
+            editingUnitIndex = idx;
+            window.renderAdminUnits();
+            const input = document.getElementById(`editUnitInput_${idx}`);
+            if (input) input.focus();
+        }
+
+        function cancelEditUnit() {
+            editingUnitIndex = -1;
+            window.renderAdminUnits();
+        }
+
+        async function saveEditUnit(idx) {
+            const input = document.getElementById(`editUnitInput_${idx}`);
+            if (!input) return;
+            const updatedName = input.value.trim();
+            if (!updatedName) return;
+            window.unitList[idx] = updatedName;
+            editingUnitIndex = -1;
+            window.renderUnitDropdown();
+            window.renderAdminUnits();
+            if (typeof window.syncSettingsToCloud === 'function') await window.syncSettingsToCloud();
+        }
+
+        async function deleteUnit(idx) {
+            if (window.unitList.length <= 1) {
+                showMessage("Không thể xóa", "Cần giữ lại ít nhất 01 đơn vị công tác.", "error");
+                return;
+            }
+            window.unitList.splice(idx, 1);
+            if (editingUnitIndex === idx) editingUnitIndex = -1;
+            window.renderUnitDropdown();
+            window.renderAdminUnits();
+            if (typeof window.syncSettingsToCloud === 'function') await window.syncSettingsToCloud();
+        }
+
+        async function resetDefaultUnits() {
+            window.unitList = [...DEFAULT_UNITS];
+            editingUnitIndex = -1;
+            window.renderUnitDropdown();
+            window.renderAdminUnits();
+            if (typeof window.syncSettingsToCloud === 'function') await window.syncSettingsToCloud();
+            showMessage("Đã khôi phục", "Danh sách đơn vị công tác đã khôi phục mặc định.", "success");
+        }
+
+        // Tải file Word (.docx)
+        function isRedColor(colorVal) {
+            if (!colorVal) return false;
+            const c = colorVal.toLowerCase().replace('#', '');
+            if (c === 'ff0000' || c === 'c00000' || c === 'e00000' || c === 'd93025' || c === 'ea4335') return true;
+            if (c.length === 6) {
+                const r = parseInt(c.slice(0, 2), 16);
+                const g = parseInt(c.slice(2, 4), 16);
+                const b = parseInt(c.slice(4, 6), 16);
+                if (r > 170 && g < 80 && b < 80) return true;
+            }
+            return false;
+        }
+
+        async function handleWordUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const statusEl = document.getElementById('uploadStatusMsg');
+            statusEl.classList.remove('hidden', 'text-red-600', 'text-green-600');
+            statusEl.classList.add('text-blue-600');
+            statusEl.textContent = "Đang đọc và phân tích định dạng file Word...";
+
+            try {
+                const arrayBuffer = await file.arrayBuffer();
+                const htmlRes = await mammoth.convertToHtml({ arrayBuffer });
+                const tempDiv = document.createElement('div');
+                tempDiv.innerHTML = htmlRes.value;
+
+                const blocks = Array.from(tempDiv.querySelectorAll('p, li, div')).filter(el => el.textContent.trim().length > 0);
+                const parsedQuestions = [];
+                let currentQ = null;
+
+                blocks.forEach(el => {
+                    const rawText = el.textContent.trim();
+                    const qMatch = rawText.match(/^(?:Câu|CÂU)\s*\d+\s*[:.]\s*(.+)/);
+                    if (qMatch) {
+                        if (currentQ && currentQ.options.length === 4) {
+                            parsedQuestions.push(currentQ);
+                        }
+                        currentQ = {
+                            question: qMatch[1].trim(),
+                            options: [],
+                            correctIndex: 0
+                        };
+                        return;
+                    }
+
+                    const optMatch = rawText.match(/^([A-Da-d])\s*[.):]\s*(.+)/);
+                    if (currentQ && optMatch) {
+                        const optText = optMatch[2].trim();
+                        const hasBold = !!el.querySelector('strong, b');
+                        const hasRed = Array.from(el.querySelectorAll('*')).some(node => {
+                            const styleColor = node.style?.color || "";
+                            return isRedColor(styleColor) || (node.tagName === 'FONT' && isRedColor(node.getAttribute('color')));
+                        });
+
+                        const optIdx = currentQ.options.length;
+                        currentQ.options.push(optText);
+                        if (hasBold || hasRed) {
+                            currentQ.correctIndex = optIdx;
+                        }
+                    }
+                });
+
+                if (currentQ && currentQ.options.length === 4) {
+                    parsedQuestions.push(currentQ);
+                }
+
+                if (parsedQuestions.length === 0) {
+                    throw new Error("Không nhận diện được câu hỏi hợp lệ. Hãy kiểm tra định dạng Câu 1: ... và các đáp án A., B., C., D.");
+                }
+
+                window.questionBank = parsedQuestions;
+                window.updateBankCountUI();
+                window.renderAdminQuestions();
+                if (typeof window.syncSettingsToCloud === 'function') await window.syncSettingsToCloud();
+
+                statusEl.classList.remove('text-blue-600');
+                statusEl.classList.add('text-green-600');
+                statusEl.textContent = `Thành công! Đã nạp ${parsedQuestions.length} câu hỏi từ file Word.`;
+            } catch (err) {
+                statusEl.classList.remove('text-blue-600');
+                statusEl.classList.add('text-red-600');
+                statusEl.textContent = "Lỗi đọc file Word: " + err.message;
+            }
+            event.target.value = "";
+        }
+
+        // Tải file Excel (.xlsx)
+        async function handleExcelUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const statusEl = document.getElementById('uploadStatusMsg');
+            statusEl.classList.remove('hidden', 'text-red-600', 'text-green-600');
+            statusEl.classList.add('text-blue-600');
+            statusEl.textContent = "Đang đọc file Excel...";
+
+            try {
+                const data = await file.arrayBuffer();
+                const workbook = XLSX.read(data, { type: 'array' });
+                const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+                const rows = XLSX.utils.sheet_to_json(firstSheet, { header: 1 });
+
+                const parsedQuestions = [];
+                for (let i = 1; i < rows.length; i++) {
+                    const row = rows[i];
+                    if (!row || !row[0]) continue;
+                    const qText = String(row[0]).trim();
+                    const opts = [
+                        String(row[1] ?? '').trim(),
+                        String(row[2] ?? '').trim(),
+                        String(row[3] ?? '').trim(),
+                        String(row[4] ?? '').trim()
+                    ];
+                    const ansRaw = String(row[5] ?? 'A').trim().toUpperCase();
+                    const mapAns = { 'A': 0, 'B': 1, 'C': 2, 'D': 3 };
+                    const correctIdx = mapAns[ansRaw] !== undefined ? mapAns[ansRaw] : 0;
+
+                    if (qText && opts.every(o => o.length > 0)) {
+                        parsedQuestions.push({ question: qText, options: opts, correctIndex: correctIdx });
+                    }
+                }
+
+                if (parsedQuestions.length === 0) {
+                    throw new Error("File Excel chưa đúng cấu trúc 6 cột.");
+                }
+
+                window.questionBank = parsedQuestions;
+                window.updateBankCountUI();
+                window.renderAdminQuestions();
+                if (typeof window.syncSettingsToCloud === 'function') await window.syncSettingsToCloud();
+
+                statusEl.classList.remove('text-blue-600');
+                statusEl.classList.add('text-green-600');
+                statusEl.textContent = `Thành công! Đã nạp ${parsedQuestions.length} câu hỏi từ file Excel.`;
+            } catch (err) {
+                statusEl.classList.remove('text-blue-600');
+                statusEl.classList.add('text-red-600');
+                statusEl.textContent = "Lỗi đọc file Excel: " + err.message;
+            }
+            event.target.value = "";
+        }
+
+        async function resetDefaultBank() {
+            window.questionBank = JSON.parse(JSON.stringify(DEFAULT_QUESTIONS));
+            window.updateBankCountUI();
+            window.renderAdminQuestions();
+            if (typeof window.syncSettingsToCloud === 'function') await window.syncSettingsToCloud();
+            const statusEl = document.getElementById('uploadStatusMsg');
+            statusEl.classList.remove('hidden', 'text-red-600');
+            statusEl.classList.add('text-green-600');
+            statusEl.textContent = "Đã khôi phục 25 câu hỏi mặc định.";
+        }
+
+        window.renderAdminQuestions = function() {
+            const container = document.getElementById('adminQuestionList');
+            const labels = ['A', 'B', 'C', 'D'];
+            container.innerHTML = window.questionBank.map((q, idx) => `
+                <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 text-xs">
+                    <p class="font-bold text-slate-800 mb-1.5">Câu ${idx + 1}: ${q.question}</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-1">
+                        ${q.options.map((opt, optIdx) => `
+                            <div class="${optIdx === q.correctIndex ? 'text-red-600 font-bold' : 'text-slate-600'}">
+                                ${labels[optIdx]}. ${opt} ${optIdx === q.correctIndex ? '✓' : ''}
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('');
+        };
+
+        window.renderAdminResults = function() {
+            document.getElementById('adminResultCount').textContent = window.submittedResults.length;
+            const tbody = document.getElementById('adminResultsTableBody');
+
+            if (window.submittedResults.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="p-6 text-center text-slate-400">Chưa có thí sinh nào hoàn thành bài dự thi.</td></tr>`;
+                return;
+            }
+
+            const sorted = [...window.submittedResults].sort((a, b) => b.score - a.score);
+            tbody.innerHTML = sorted.map((r, idx) => `
+                <tr class="hover:bg-slate-50">
+                    <td class="p-3 font-medium">${idx + 1}</td>
+                    <td class="p-3 font-bold text-slate-800">${r.fullName}</td>
+                    <td class="p-3 text-slate-600">${r.email}</td>
+                    <td class="p-3 text-slate-700">${r.unit}</td>
+                    <td class="p-3 text-center font-extrabold text-green-600">${r.score}/20</td>
+                    <td class="p-3 text-center font-bold text-amber-600">${r.prediction}</td>
+                    <td class="p-3 text-slate-500">${r.timeTaken}</td>
+                </tr>
+            `).join('');
+        };
+
+        function exportResultsExcel() {
+            if (window.submittedResults.length === 0) {
+                showMessage("Chưa có dữ liệu", "Hiện chưa có bài dự thi nào để xuất Excel.", "info");
+                return;
+            }
+            const exportData = [
+                ["STT", "Họ và tên", "Tài khoản Gmail", "Đơn vị công tác", "Số điện thoại", "Số câu đúng (/20)", "Dự đoán số người đúng toàn bộ", "Thời gian làm bài", "Thời điểm nộp bài"]
+            ];
+            window.submittedResults.forEach((r, idx) => {
+                exportData.push([idx + 1, r.fullName, r.email, r.unit, r.phone, r.score, r.prediction, r.timeTaken, r.submittedAt]);
+            });
+            const ws = XLSX.utils.aoa_to_sheet(exportData);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "KetQua_Thi_2026");
+            XLSX.writeFile(wb, "Bao_Cao_Ket_Qua_Thi_Phuong_Thong_Nhat.xlsx");
+        }
+
+        function confirmClearResults() {
+            showConfirm("Xóa toàn bộ kết quả?", "Hành động này sẽ xóa hết danh sách bài dự thi hiện tại.", async () => {
+                window.submittedResults = [];
+                window.renderAdminResults();
+                if (typeof window.clearResultsFromCloud === 'function') await window.clearResultsFromCloud();
+                showMessage("Đã xóa", "Toàn bộ kết quả thi đã được làm mới.", "success");
+            });
+        }
+
+        // 6. MODAL THÔNG BÁO / XÁC NHẬN
+        function showMessage(title, body, type = "info") {
+            document.getElementById('msgTitle').textContent = title;
+            document.getElementById('msgBody').textContent = body;
+            const iconBox = document.getElementById('msgIconBox');
+            if (type === "error") {
+                iconBox.className = "w-12 h-12 rounded-2xl bg-red-100 text-red-600 flex items-center justify-center text-xl mx-auto";
+                iconBox.innerHTML = `<i class="fa-solid fa-circle-exclamation"></i>`;
+            } else if (type === "success") {
+                iconBox.className = "w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-xl mx-auto";
+                iconBox.innerHTML = `<i class="fa-solid fa-circle-check"></i>`;
+            } else {
+                iconBox.className = "w-12 h-12 rounded-2xl bg-blue-100 text-blue-600 flex items-center justify-center text-xl mx-auto";
+                iconBox.innerHTML = `<i class="fa-solid fa-circle-info"></i>`;
+            }
+            document.getElementById('msgActions').innerHTML = `
+                <button type="button" onclick="closeMessageModal()" class="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition">Đã hiểu</button>
+            `;
+            document.getElementById('messageModal').classList.remove('hidden');
+        }
+
+        function showConfirm(title, body, onConfirmCallback) {
+            document.getElementById('msgTitle').textContent = title;
+            document.getElementById('msgBody').textContent = body;
+            const iconBox = document.getElementById('msgIconBox');
+            iconBox.className = "w-12 h-12 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-xl mx-auto";
+            iconBox.innerHTML = `<i class="fa-solid fa-circle-question"></i>`;
+            document.getElementById('msgActions').innerHTML = `
+                <button type="button" onclick="closeMessageModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-xs font-bold hover:bg-slate-50 transition">Hủy</button>
+                <button type="button" id="btnConfirmAction" class="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition">Đồng ý</button>
+            `;
+            document.getElementById('messageModal').classList.remove('hidden');
+            document.getElementById('btnConfirmAction').onclick = () => {
+                closeMessageModal();
+                onConfirmCallback();
+            };
+        }
+
+        function closeMessageModal() {
+            document.getElementById('messageModal').classList.add('hidden');
+        }
+    </script>
+</body>
+</html>
